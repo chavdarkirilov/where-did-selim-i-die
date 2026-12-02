@@ -73,22 +73,20 @@ const CAT_TEXT = { 'regular stop': 'regular stop', 'variant of regular stop 3': 
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-async function load(f) { const r = await fetch('data/' + f); return r.json(); }
+async function load(f) { const r = await fetch('data/' + f, { cache: 'no-cache' }); return r.json(); }
 
 (async () => {
-  const [places, stops, hydro] = await Promise.all(['places.geojson', 'stops.geojson', 'hydro.geojson'].map(load));
+  const [places, stops, hydro, rivers] = await Promise.all(['places.geojson', 'stops.geojson', 'hydro.geojson', 'rivers_d8.geojson'].map(load));
 
   // rivers and lakes (as on the printed maps)
   const BLUE = '#5d7f9c';
-  const water = L.geoJSON(hydro, {
-    style: f => f.properties.kind === 'lake' ? { color: BLUE, weight: 0.6, fillColor: '#c9d6e0', fillOpacity: 1 }
-                                             : { color: BLUE, weight: 1.8 },
-    interactive: false }).addTo(map);
-  const RLAB = [['Ergene', 41.355, 26.95], ['Ergene', 41.27, 27.70], ['Çorlu', 41.155, 27.70], ['Karasu', 41.16, 28.44],
-                ['Büyükçekmece L.', 41.06, 28.56], ['Küçükçekmece L.', 41.015, 28.76]];
-  const waterLabels = L.layerGroup(RLAB.map(([t, la, lo]) => L.marker([la, lo], { interactive: false,
-    icon: L.divIcon({ className: '', iconSize: null, html: `<span style="font:italic 12px system-ui,Arial;color:${BLUE};white-space:nowrap;text-shadow:0 0 2px #fff,0 0 2px #fff">${t}</span>` }) }))).addTo(map);
-
+  // rivers: FABDEM drainage network, upstream area >= 100 km2; line width by size
+  const riverLines = L.geoJSON(rivers, {
+    style: f => ({ color: BLUE, weight: f.properties.acc >= 2000 ? 2.6 : f.properties.acc >= 500 ? 1.8 : 1.1 }),
+    interactive: false });
+  const lakes = L.geoJSON(hydro, { filter: f => f.properties.kind === 'lake',
+    style: { color: BLUE, weight: 0.6, fillColor: '#c9d6e0', fillOpacity: 1 }, interactive: false });
+  const water = L.layerGroup([riverLines, lakes]).addTo(map);
   // stops (Map 2)
   const stopLayer = L.geoJSON(stops, {
     pointToLayer: (f, ll) => L.marker(ll, { icon: STOP_STYLE[f.properties.category](f.properties) }),
@@ -163,10 +161,11 @@ async function load(f) { const r = await fetch('data/' + f); return r.json(); }
     return d;
   };
   info.addTo(map);
-  L.control.layers({ 'Relief (FABDEM)': relief, 'OpenStreetMap': osm }, { 'Rivers and lakes': water, 'River names': waterLabels },
-                   { position: 'topright' }).addTo(map);
+  L.control.layers({ 'Relief (FABDEM)': relief, 'OpenStreetMap': osm }, { 'Rivers and lakes': water },
+                   { position: 'topright', collapsed: false }).addTo(map);
   L.control.scale({ imperial: false }).addTo(map);
   show('Map 2 – overnight stops');
+  map.fitBounds(BOUNDS);
 })();
 </script>
 </body>

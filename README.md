@@ -14,4 +14,4 @@ Optional: connect the repository to Zenodo (Zenodo → GitHub → enable the rep
 Browsers block `fetch` from local files; start a small server in this folder, e.g. `python -m http.server`, and open http://localhost:8000.
 
 ## Licences
-Places and stops: CC BY 4.0. Relief tiles: derived from FABDEM (Hawker et al. 2022), CC BY-NC-SA 4.0. Rivers: Ergene and Çorlu © OpenStreetMap contributors (ODbL), Karasu traced on FABDEM; lakes: Copernicus DEM Water Body Mask. Optional base map: © OpenStreetMap contributors. Leaflet: BSD-2-Clause.
+Places and stops: CC BY 4.0. Relief tiles: derived from FABDEM (Hawker et al. 2022), CC BY-NC-SA 4.0. Rivers: drainage network derived from FABDEM (upstream area ≥ 100 km², script webmap_rivers_d8.py); lakes: Copernicus DEM Water Body Mask (Maritsa/Meriç river polygon removed). Optional base map: © OpenStreetMap contributors. Leaflet: BSD-2-Clause.
